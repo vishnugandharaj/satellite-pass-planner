@@ -1,0 +1,37 @@
+# Rebuilds the forecast every day and publishes the site folder to GitHub Pages.
+# Publishing is skipped while the repository is private.
+name: Daily forecast
+on:
+  schedule:
+    - cron: "17 21 * * *"   # 06:17 in Tokyo
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q
+      - run: python build.py
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+  publish:
+    needs: build
+    if: github.event.repository.private != true
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

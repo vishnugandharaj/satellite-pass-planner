@@ -4,6 +4,8 @@
 
 This project turns public orbit data into a contact schedule for 15 Earth-observation satellites (Axelspace, Synspective, iQPS, Sentinel-2 and Landsat) and 5 example ground stations.
 
+[Watch the 2-minute walkthrough video](docs/satellite-pass-planner.mp4)
+
 ## How it works
 
 | Step | File | What it does |
@@ -28,7 +30,7 @@ The tables are also saved as CSV files in `data/`. In Power BI, load `passes`, `
 ## Is it right?
 
 - `python -m pytest` compares the scheduler with trying every combination on 150 small random cases, and checks the SQL on a hand-worked example.
-- `python tests/check_against_ephem.py` recalculates the pass times with PyEphem, a separate library. On the 27 Dec 2026 data, 1,938 passes from 14 satellites agreed to within 1 second. This checks the calculation, not the real-world accuracy of the orbit data.
+- `python tests/check_against_ephem.py` recalculates the pass times with PyEphem, a separate library. On the 27 Dec 2026 data, 1,936 passes from 14 satellites agreed to within 1 second. This checks the calculation, not the real-world accuracy of the orbit data.
 
 ## Limits
 

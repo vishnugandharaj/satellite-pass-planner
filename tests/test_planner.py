@@ -60,5 +60,7 @@ def test_sql_finds_clashes_and_gaps():
     assert run("clashes") == [("Here", "A", "B", 300, 5.0)]
     # 3 passes, 2 in a clash, 2 taken, 1 for a second antenna, none lost
     assert run("station_summary")[0][:6] == ("Here", 3, 2, 2, 1, 0)
+    # a station with no passes is listed with zeros
+    assert run("station_summary")[1] == ("Unseen", 0, 0, 0, 0, 0, 0, 0, 0)
     # gap runs from 900 to 4500 seconds = 1 hour; a station with no passes still appears
     assert run("fleet_station") == [("F", "Here", 3, 30.0, 1.0), ("F", "Unseen", 0, 0.0, None)]

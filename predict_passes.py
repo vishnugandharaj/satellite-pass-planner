@@ -1,4 +1,5 @@
 """Step 2: work out when each station can see each satellite."""
+import math
 from datetime import timedelta
 
 from skyfield.api import EarthSatellite, load, wgs84
@@ -8,6 +9,18 @@ from config import FORECAST_DAYS, MIN_ELEVATION_DEG, STATIONS
 ts = load.timescale(builtin=True)  # builtin=True means no extra downloads
 
 RISE, PEAK, SET = 0, 1, 2  # the event codes Skyfield returns
+
+
+def stays_up(row, start):
+    """False if the predicted height is impossible at any point in the forecast.
+
+    Near re-entry the orbit model doesn't stop: it carries on below the ground
+    or far out into space. Below about 120 km, no satellite stays in orbit.
+    """
+    satellite = EarthSatellite.from_omm(ts, row)
+    hours = range(0, FORECAST_DAYS * 24 + 1, 6)
+    distance = satellite.at(ts.from_datetimes([start + timedelta(hours=h) for h in hours])).distance().km
+    return all(math.isfinite(d) and 120 < d - 6378 < 100_000 for d in distance)
 
 
 def predict(orbit_rows, start):

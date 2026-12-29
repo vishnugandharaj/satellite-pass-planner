@@ -1,12 +1,13 @@
 # Rebuilds the forecast every day and publishes the site folder to GitHub Pages.
-# Publishing is skipped while the repository is private.
+# Publishing is skipped for pull requests and while the repository is private.
 name: Daily forecast
 on:
   schedule:
-    - cron: "17 21 * * *"   # 06:17 in Tokyo
+    - cron: "17 21 * * *"   # 06:17 in Tokyo, but GitHub can start it hours late
   workflow_dispatch:
   push:
     branches: [main]
+  pull_request:
 permissions:
   contents: read
   pages: write
@@ -27,7 +28,7 @@ jobs:
         with: { path: site }
   publish:
     needs: build
-    if: github.event.repository.private != true
+    if: github.event_name != 'pull_request' && github.event.repository.private != true
     runs-on: ubuntu-latest
     environment:
       name: github-pages

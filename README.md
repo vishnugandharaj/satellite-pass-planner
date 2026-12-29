@@ -8,7 +8,7 @@ This project turns public orbit data into a contact schedule for 15 Earth-observ
 
 | Step | File | What it does |
 |---|---|---|
-| 1. Fetch | `fetch_orbits.py` | Downloads the latest orbits from CelesTrak and keeps a saved copy in case the site is down |
+| 1. Fetch | `fetch_orbits.py` | Downloads the latest orbits from CelesTrak and checks them. A satellite missing from the download uses its saved orbit, and is left out if that is over 5 days old |
 | 2. Predict | `predict_passes.py` | Finds when each satellite is at least 10° above each station's horizon, using Skyfield and the SGP4 orbit model |
 | 3. Schedule | `schedule.py` | Picks the non-overlapping passes that give one antenna the most contact time, then repeats on the leftovers for a second antenna |
 | 4. Analyse | `sql/` | Star schema in SQLite, with queries for clashes, station load and longest gaps (CTEs, a self-join and a window function) |

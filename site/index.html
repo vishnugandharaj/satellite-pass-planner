@@ -45,7 +45,9 @@ details{margin-top:14px}summary{cursor:pointer;min-height:44px;padding-top:9px;f
 svg{width:100%;display:block;background:var(--panel);border-radius:10px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 48px}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:8px;font-size:14px;line-height:1.4;max-width:250px;white-space:pre-line}
-@media(max-width:600px){.st{grid-template-columns:78px minmax(0,1fr);font-size:13px}table{font-size:13px}th,td{padding:7px 3px}.heat{font-size:12px}.axis span:nth-child(even){display:none}}
+@media(max-width:600px){
+.phone tr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}.phone td:first-child{grid-column:1/-1;font-weight:600;border:0;padding:10px 0 2px}.phone th:first-child{display:none}.phone th{font-size:11.5px;align-self:end}
+.st{grid-template-columns:78px minmax(0,1fr);font-size:13px}table{font-size:13px}th,td{padding:7px 3px}.heat{font-size:12px}.axis span:nth-child(even){display:none}}
 </style>
 </head>
 <body>
@@ -63,19 +65,19 @@ svg{width:100%;display:block;background:var(--panel);border-radius:10px}
 <button id="jst" aria-pressed="true">JST</button><button id="utc" aria-pressed="false">UTC</button><strong id="when"></strong></div>
 <div class="key"><span><i class="taken"></i>Taken by the antenna</span><span><i class="second"></i>Needs a second antenna</span><span><i class="lost"></i>Lost even with two</span></div>
 <div id="time"></div>
-<details><summary>Show these passes as a table</summary><div class="scroll"><table id="ptable"></table></div></details>
+<details><summary>Show these passes as a table</summary><div class="scroll"><table id="ptable" class="phone"></table></div></details>
 </section>
 <section class="band" style="background:var(--panel)">
 <h2 id="t2"></h2>
 <p class="soft"><span>Share of possible contact minutes over the next 7 days, by station.</span></p>
 <div class="key"><span><i class="taken"></i>One antenna captures</span><span><i class="second"></i>A second antenna adds</span><span><i class="lost"></i>Still lost</span></div>
 <div id="bars"></div>
-<div class="scroll"><table id="stable"></table></div>
+<div class="scroll"><table id="stable" class="phone"></table></div>
 </section>
 <section class="band">
 <h2 id="t3"></h2>
 <p class="soft"><span>Possible contact minutes per day before clashes, with the longest wait between passes (in hours) underneath. The number of satellites in each fleet is in brackets.</span></p>
-<div class="scroll"><table class="heat" id="heat"></table></div>
+<div class="scroll"><table class="heat phone" id="heat"></table></div>
 </section>
 <section class="band" style="background:var(--panel)">
 <h2>Where each station can see</h2>
@@ -105,7 +107,7 @@ const hm=t=>fmt(t,{hour:'2-digit',minute:'2-digit'}),day=t=>fmt(t,{weekday:'shor
 const table=(id,head,rows)=>{const t=$(id);t.replaceChildren();[head,...rows].forEach((r,i)=>{const tr=el('tr');r.forEach(c=>tr.append(el(i?'td':'th',c)));t.append(tr)})};
 
 // headline figures
-const S=D.station_summary,sum=k=>S.reduce((a,r)=>a+r[k],0),lostShare=r=>1-r.taken_min/r.possible_min;
+const S=D.station_summary,sum=k=>S.reduce((a,r)=>a+r[k],0),lostShare=r=>r.possible_min?1-r.taken_min/r.possible_min:0;
 const worst=[...S].sort((a,b)=>lostShare(b)-lostShare(a))[0],top=S[0];
 $('title').textContent=`One antenna in ${worst.station} misses ${Math.round(lostShare(worst)*100)}% of its possible contact time`;
 $('lead').textContent=`${D.satellites.length} Earth-observation satellites, ${D.stations.length} example ground stations, the next ${D.days} days. When two satellites are overhead at once, one antenna can only follow one of them.`;
@@ -130,13 +132,15 @@ const timeline=()=>{
  const seen=D.passes.filter(p=>p.end_ts>from&&p.start_ts<to);
  for(const s of D.stations){
   const row=el('div',null,'st'),lane=el('div',null,'lane');row.append(el('span',s.name),lane);
+  const rows=[]; // when each "lost" row is next free, so overlapping lost passes sit below each other
   for(const p of seen.filter(p=>p.station_id===s.station_id)){
    const k=kind(p),b=el('button',null,'p '+k),a=Math.max(p.start_ts,from),z=Math.min(p.end_ts,to),q=sat[p.satellite_id];
-   b.style.cssText=`left:${(a-from)/SPAN*100}%;width:calc(${(z-a)/SPAN*100}% - 1px);top:${{taken:5,second:25,lost:45}[k]}px`;
+   let depth=0;if(k==='lost'){while(rows[depth]>p.start_ts)depth++;rows[depth]=p.end_ts}
+   b.style.cssText=`left:${(a-from)/SPAN*100}%;width:calc(${(z-a)/SPAN*100}% - 1px);top:${{taken:5,second:25,lost:45+20*depth}[k]}px`;
    const text=`${q.name} (${q.fleet})\n${hm(p.start_ts)} to ${hm(p.end_ts)}, ${((p.end_ts-p.start_ts)/60).toFixed(1)} min\nHighest point ${Math.round(p.max_elevation)}° above horizon\n${words[k]}`;
    b.setAttribute('aria-label',s.name+': '+text);
    b.onpointerenter=b.onfocus=b.onclick=e=>show(e,text);b.onpointerleave=b.onblur=hide;lane.append(b)}
-  box.append(row)}
+  lane.style.height=46+20*Math.max(1,rows.length)+'px';box.append(row)}
  const row=el('div',null,'st'),ax=el('div',null,'axis');
  for(let i=0;i<6;i++){const t=el('span',hm(from+i*3600));t.style.left=i/6*100+'%';ax.append(t)}
  row.append(el('span'),ax);box.append(row);
@@ -160,7 +164,7 @@ table('stable',['Station','Passes','In a clash','Possible min','Missed min','2nd
 const F=D.fleet_station,fleets=[...new Set(F.map(r=>r.fleet))],max=Math.max(...F.map(r=>r.contact_min));
 // per satellite, so a fleet of 3 can be compared fairly with a fleet of 4
 const size=f=>D.satellites.filter(s=>s.fleet===f).length;
-const spread=D.stations.map(s=>{const o=F.filter(r=>r.station===s.name).map(r=>({f:r.fleet,m:r.contact_min/size(r.fleet)})).sort((a,b)=>b.m-a.m);return{s:s.name,hi:o[0],lo:o.at(-1),x:o[0].m/o.at(-1).m}}).sort((a,b)=>b.x-a.x)[0];
+const spread=D.stations.map(s=>{const o=F.filter(r=>r.station===s.name).map(r=>({f:r.fleet,m:r.contact_min/size(r.fleet)})).sort((a,b)=>b.m-a.m);return{s:s.name,hi:o[0],lo:o.at(-1),x:o[0].m/o.at(-1).m}}).filter(r=>r.hi.m).sort((a,b)=>b.x-a.x)[0];
 $('t3').textContent=spread.lo.m?`Per satellite, ${spread.s} gives ${spread.hi.f} ${spread.x.toFixed(1)} times the contact time it gives ${spread.lo.f}`:`${spread.s} never sees ${spread.lo.f}`;
 const h=$('heat'),hr=el('tr');hr.append(el('th','Fleet'),...D.stations.map(s=>el('th',s.name)));h.append(hr);
 for(const f of fleets){const tr=el('tr');tr.append(el('td',`${f} (${size(f)})`));
@@ -194,7 +198,8 @@ $('sat').onchange=drawMap;const ro=new ResizeObserver(()=>drawMap());ro.observe(
 const foot=()=>{const e=D.satellites.map(s=>s.orbit_epoch).sort()[0];const z=zone==='UTC'?'UTC':'JST';
  $('foot').textContent=`Forecast starts ${day(D.start_ts)} ${hm(D.start_ts)} ${z}. Oldest orbit measurement used: ${day(Date.parse(e.slice(0,19)+'Z')/1000)} ${z}. A pass counts from ${D.min_elevation}° above the horizon. Orbit data: CelesTrak. Map outline: Natural Earth.`;drawMap()};
 const age=(Date.now()/1000-D.start_ts)/86400;
-if(age>2){$('stale').hidden=false;$('stale').textContent=`This forecast is ${Math.floor(age)} days old, so the times may be out of date.`}
+const warn=[...D.notes];if(age>2)warn.unshift(`This forecast is ${Math.floor(age)} days old, so the times may be out of date.`);
+if(warn.length){$('stale').hidden=false;$('stale').textContent=warn.join(' ')}
 timeline();foot();
 }
 </script>

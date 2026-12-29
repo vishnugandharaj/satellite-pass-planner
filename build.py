@@ -6,9 +6,9 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from config import FORECAST_DAYS, MIN_ELEVATION_DEG, SATELLITES, STATIONS
+from config import FORECAST_DAYS, MIN_ELEVATION_DEG, SATELLITES, STATIONS, check_settings
 from fetch_orbits import get_orbits
-from predict_passes import ground_track, predict
+from predict_passes import ground_track, predict, stays_up
 from schedule import assign_antennas
 
 ROOT = Path(__file__).parent
@@ -35,20 +35,29 @@ def load_database(db, orbits, passes):
 def query(db, sql):
     cursor = db.execute(sql)
     columns = [c[0] for c in cursor.description]
-    return [dict(zip(columns, row)) for row in cursor]
+    return columns, [dict(zip(columns, row)) for row in cursor]
 
 
-def save_csv(name, rows):
+def save_csv(name, columns, rows):
     with (DATA / f"{name}.csv").open("w", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=rows[0].keys())
+        writer = csv.DictWriter(f, fieldnames=columns)
         writer.writeheader()
         writer.writerows(rows)
 
 
 def main():
-    start = datetime.now(timezone.utc).replace(minute=0, second=0, microsecond=0)
-    orbits = get_orbits()
+    check_settings(FORECAST_DAYS, MIN_ELEVATION_DEG, STATIONS)
+    now = datetime.now(timezone.utc)
+    start = now.replace(minute=0, second=0, microsecond=0)
+    orbits, notes = get_orbits(now)
+    falling = [r for r in orbits if not stays_up(r, start)]
+    if falling:
+        names = ", ".join(SATELLITES[int(r["NORAD_CAT_ID"])][0] for r in falling)
+        notes.append(f"Left out, orbit can't be predicted for the whole forecast: {names}.")
+        orbits = [r for r in orbits if r not in falling]
     passes = predict(orbits, start)
+    if not passes:
+        raise RuntimeError("No passes found. Check the stations and MIN_ELEVATION_DEG in config.py.")
     assign_antennas(passes)
 
     with sqlite3.connect(":memory:") as db:
@@ -56,17 +65,21 @@ def main():
         tables = {t: query(db, f"SELECT * FROM {t}") for t in ("satellites", "stations", "passes")}
         reports = {q: query(db, (SQL / f"{q}.sql").read_text())
                    for q in ("station_summary", "fleet_station", "clashes")}
-    for name, rows in {**tables, **reports}.items():
-        save_csv(name, rows)  # these CSVs load straight into Power BI
+    results = {**tables, **reports}
+    for name, (columns, rows) in results.items():
+        save_csv(name, columns, rows)  # these CSVs load straight into Power BI
+    results = {name: rows for name, (_, rows) in results.items()}
 
     page = {
         "start_ts": int(start.timestamp()), "days": FORECAST_DAYS,
-        "min_elevation": MIN_ELEVATION_DEG, **tables, **reports,
+        "min_elevation": MIN_ELEVATION_DEG, "notes": notes, **results,
         "tracks": {r["NORAD_CAT_ID"]: ground_track(r, start) for r in orbits},
     }
     (SITE / "data.js").write_text("window.DATA=" + json.dumps(page, separators=(",", ":")) + ";")
-    print(f"{len(orbits)} satellites, {len(passes)} passes, {len(reports['clashes'])} clashes")
-    for row in reports["station_summary"]:
+    print(f"{len(orbits)} satellites, {len(passes)} passes, {len(results['clashes'])} clashes")
+    for note in notes:
+        print("NOTE:", note)
+    for row in results["station_summary"]:
         print(row)
 
 

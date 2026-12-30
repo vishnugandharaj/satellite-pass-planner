@@ -6,13 +6,14 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from config import FORECAST_DAYS, MIN_ELEVATION_DEG, SATELLITES, STATIONS, check_settings
+from config import FORECAST_DAYS, MIN_ELEVATION_DEG, SATELLITES, STATIONS, TURNAROUND_SECONDS, check_settings
 from fetch_orbits import get_orbits
-from predict_passes import ground_track, predict, stays_up
+from predict_passes import predict, stays_up
 from schedule import assign_antennas
+from story import make_story
 
 ROOT = Path(__file__).parent
-DATA, SQL, SITE = ROOT / "data", ROOT / "sql", ROOT / "site"
+DATA, SQL, PAGE = ROOT / "data", ROOT / "sql", ROOT / "web" / "public"
 
 
 def altitude_km(orbits_per_day):
@@ -72,10 +73,12 @@ def main():
 
     page = {
         "start_ts": int(start.timestamp()), "days": FORECAST_DAYS,
-        "min_elevation": MIN_ELEVATION_DEG, "notes": notes, **results,
-        "tracks": {r["NORAD_CAT_ID"]: ground_track(r, start) for r in orbits},
+        "min_elevation": MIN_ELEVATION_DEG, "turnaround_s": TURNAROUND_SECONDS, "notes": notes,
+        **{name: results[name] for name in ("satellites", "stations", "passes")},
+        "orbits": orbits,  # the page works out live positions from these
+        "story": make_story(orbits, passes, int(start.timestamp()), FORECAST_DAYS),
     }
-    (SITE / "data.js").write_text("window.DATA=" + json.dumps(page, separators=(",", ":")) + ";")
+    (PAGE / "data.js").write_text("window.DATA=" + json.dumps(page, separators=(",", ":")) + ";")
     print(f"{len(orbits)} satellites, {len(passes)} passes, {len(results['clashes'])} clashes")
     for note in notes:
         print("NOTE:", note)

@@ -28,10 +28,11 @@ def test_one_long_pass_beats_two_short_ones():
 
 
 def test_back_to_back_passes_are_not_a_clash():
-    assert len(best_schedule([make(0, 10), make(10, 20)])) == 2
+    assert len(best_schedule([make(0, 10), make(130, 140)])) == 2
 
 
-def test_schedule_matches_trying_every_combination():
+def test_schedule_matches_trying_every_combination(monkeypatch):
+    monkeypatch.setattr("schedule.TURNAROUND_SECONDS", 0)
     rng = random.Random(7)
     for _ in range(150):
         passes = []

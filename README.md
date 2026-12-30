@@ -39,7 +39,7 @@ The tables are also saved as CSV files in `data/`. In Power BI, load `passes`, `
 ## Limits
 
 - The stations are illustrative locations, not any operator's real network. This project is not affiliated with the operators.
-- A pass is a chance to talk, not a real booking. Radio licences, weather, hills and antenna turning time are ignored.
+- A pass is a chance to talk, not a real booking. Radio licences, weather and hills are ignored. Antenna turning time is assumed to be 2 minutes.
 - Public orbit data gets less exact with age, so passes near day 7 are less certain than today's.
 - The second-antenna figure is a slightly cautious estimate, because it fills antenna 1 first instead of planning both together.
 

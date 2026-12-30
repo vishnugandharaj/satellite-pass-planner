@@ -64,3 +64,7 @@ def test_sql_finds_clashes_and_gaps():
     assert run("station_summary")[1] == ("Unseen", 0, 0, 0, 0, 0, 0, 0, 0)
     # gap runs from 900 to 4500 seconds = 1 hour; a station with no passes still appears
     assert run("fleet_station") == [("F", "Here", 3, 30.0, 1.0), ("F", "Unseen", 0, 0.0, None)]
+
+
+def test_antenna_needs_time_to_turn():
+    assert len(best_schedule([make(0, 600), make(660, 1260)])) == 1

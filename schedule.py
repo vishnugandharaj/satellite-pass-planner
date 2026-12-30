@@ -1,6 +1,6 @@
 """Step 3: one antenna can follow one satellite, so choose which passes to take."""
 from bisect import bisect_right
-
+from config import TURNAROUND_SECONDS
 
 def best_schedule(passes):
     """Pick non-overlapping passes with the most total contact time.
@@ -14,7 +14,7 @@ def best_schedule(passes):
     best = [0]       # best[i] = most seconds possible using only the first i passes
     earlier = []     # earlier[i] = how many passes finish before pass i starts
     for i, p in enumerate(passes):
-        earlier.append(bisect_right(ends, p["start_ts"], 0, i))
+        earlier.append(bisect_right(ends, p["start_ts"] - TURNAROUND_SECONDS, 0, i))
         take = p["end_ts"] - p["start_ts"] + best[earlier[i]]
         best.append(max(best[i], take))
 

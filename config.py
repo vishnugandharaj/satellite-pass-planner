@@ -3,6 +3,7 @@
 FORECAST_DAYS = 7
 MIN_ELEVATION_DEG = 10  # a pass counts once the satellite is this high above the horizon
 MAX_ORBIT_AGE_DAYS = 5  # leave a satellite out if its orbit was measured longer ago than this
+TURNAROUND_SECONDS = 120
 
 # CelesTrak is searched once per name, then we keep only the satellites listed below.
 CELESTRAK_NAMES = ["GRUS", "STRIX", "QPS-SAR", "SENTINEL-2", "LANDSAT"]

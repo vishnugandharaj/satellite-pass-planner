@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 from schedule import assign_antennas, best_schedule  # noqa: E402
+from story import pick_clash  # noqa: E402
 
 
 def make(start, end, number=1, satellite=1):
@@ -69,3 +70,16 @@ def test_sql_finds_clashes_and_gaps():
 
 def test_antenna_needs_time_to_turn():
     assert len(best_schedule([make(0, 600), make(660, 1260)])) == 1
+
+
+def test_story_picks_a_real_clash_or_nothing():
+    apart = [make(0, 600, 1, 43890), make(5000, 5600, 2, 39084)]
+    assign_antennas(apart)
+    assert pick_clash(apart, 0, 7) is None
+
+    day = 86400
+    today = [make(100, 700, 1, 43890), make(200, 900, 2, 39084)]
+    later = [make(2 * day, 2 * day + 600, 3, 43890), make(2 * day + 300, 2 * day + 1000, 4, 39084)]
+    assign_antennas(today + later)
+    taken, missed = pick_clash(today + later, 0, 7)
+    assert (taken["pass_id"], missed["pass_id"]) == (4, 3)  # tomorrow or later beats today

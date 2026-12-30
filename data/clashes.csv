@@ -1,6 +1,4 @@
 station,satellite_a,satellite_b,clash_start_ts,overlap_min
-Svalbard,StriX-1,Landsat 9,1798647020,2.0
-Svalbard,Landsat 9,StriX-3,1798647216,5.0
 Svalbard,GRUS-1A,Sentinel-2B,1798651330,1.0
 Bengaluru,GRUS-3C,Landsat 9,1798651752,6.7
 Bengaluru,Landsat 9,QPS-SAR-8,1798652159,1.3
@@ -10,7 +8,7 @@ Bengaluru,QPS-SAR-8,GRUS-3A,1798652499,2.2
 Svalbard,Landsat 9,QPS-SAR-8,1798653288,2.8
 Bengaluru,Sentinel-2C,StriX-9,1798653564,2.1
 Svalbard,GRUS-1A,GRUS-3E,1798657147,1.6
-Svalbard,Sentinel-2B,GRUS-3A,1798657383,2.4
+Svalbard,Sentinel-2B,GRUS-3A,1798657384,2.4
 Svalbard,Sentinel-2B,StriX-1,1798657807,2.1
 Svalbard,Landsat 9,QPS-SAR-8,1798658971,6.0
 Hokkaido,QPS-SAR-14,StriX-3,1798659429,2.8
@@ -46,7 +44,7 @@ Svalbard,GRUS-3E,GRUS-3A,1798674600,4.4
 Hokkaido,QPS-SAR-8,QPS-SAR-14,1798677261,3.8
 Hokkaido,QPS-SAR-14,Landsat 9,1798677535,3.5
 Brisbane,GRUS-3C,Sentinel-2B,1798677581,7.0
-Tokyo,QPS-SAR-14,Landsat 9,1798677663,1.5
+Tokyo,QPS-SAR-14,Landsat 9,1798677664,1.5
 Brisbane,Sentinel-2B,GRUS-3E,1798678098,0.5
 Brisbane,GRUS-3E,QPS-SAR-8,1798678230,6.2
 Brisbane,GRUS-3E,GRUS-3A,1798678341,4.4
@@ -117,7 +115,7 @@ Svalbard,Sentinel-2B,Landsat 9,1798712524,2.3
 Svalbard,StriX-1,GRUS-3C,1798714026,5.1
 Hokkaido,Sentinel-2C,Landsat 8,1798714669,0.1
 Svalbard,GRUS-3E,GRUS-3A,1798714893,2.0
-Hokkaido,Landsat 8,GRUS-1A,1798715019,1.2
+Hokkaido,Landsat 8,GRUS-1A,1798715020,1.2
 Svalbard,GRUS-3A,Sentinel-2C,1798715049,3.5
 Svalbard,Sentinel-2C,StriX-3,1798715418,4.3
 Svalbard,Sentinel-2C,Landsat 8,1798715463,3.5
@@ -229,7 +227,7 @@ Tokyo,QPS-SAR-14,Landsat 8,1798763702,6.3
 Hokkaido,Landsat 8,Sentinel-2C,1798764042,1.2
 Hokkaido,QPS-SAR-14,Sentinel-2C,1798764042,0.1
 Tokyo,Landsat 8,Sentinel-2C,1798764181,0.7
-Brisbane,QPS-SAR-8,GRUS-3C,1798764423,6.2
+Brisbane,QPS-SAR-8,GRUS-3C,1798764424,6.2
 Brisbane,GRUS-3C,Landsat 8,1798764825,1.7
 Tokyo,StriX-1,StriX-7,1798764972,4.3
 Brisbane,Landsat 8,GRUS-3E,1798765025,0.8
@@ -256,7 +254,7 @@ Svalbard,GRUS-3E,GRUS-3A,1798773000,4.1
 Bengaluru,StriX-7,Landsat 8,1798776112,4.0
 Bengaluru,StriX-7,StriX-9,1798776371,1.4
 Bengaluru,StriX-9,Sentinel-2C,1798776827,0.3
-Bengaluru,QPS-SAR-9,GRUS-3A,1798777773,2.0
+Bengaluru,QPS-SAR-9,GRUS-3A,1798777772,2.1
 Svalbard,GRUS-1A,GRUS-3C,1798777872,3.0
 Svalbard,GRUS-3C,StriX-3,1798778176,3.1
 Svalbard,StriX-3,GRUS-3E,1798778473,2.2
@@ -309,7 +307,7 @@ Svalbard,Sentinel-2B,QPS-SAR-8,1798802839,7.3
 Svalbard,QPS-SAR-8,StriX-1,1798803208,1.8
 Svalbard,Sentinel-2B,StriX-1,1798803208,1.1
 Brisbane,GRUS-3C,QPS-SAR-9,1798803240,3.7
-Brisbane,QPS-SAR-9,Sentinel-2C,1798803615,0.1
+Brisbane,QPS-SAR-9,Sentinel-2C,1798803616,0.1
 Brisbane,Sentinel-2C,GRUS-3E,1798803662,7.1
 Brisbane,GRUS-3E,GRUS-3A,1798803897,3.2
 Brisbane,Sentinel-2C,GRUS-3A,1798803897,3.8
@@ -333,11 +331,11 @@ Tokyo,StriX-1,GRUS-3C,1798807872,4.9
 Hokkaido,GRUS-3C,StriX-1,1798807947,2.8
 Hokkaido,QPS-SAR-8,StriX-1,1798807947,3.1
 Hokkaido,Sentinel-2B,StriX-1,1798807947,4.7
-Brisbane,StriX-7,Landsat 8,1798808291,4.4
+Brisbane,StriX-7,Landsat 8,1798808292,4.4
 Hokkaido,Sentinel-2B,GRUS-3E,1798808304,0.4
 Hokkaido,GRUS-3E,GRUS-3A,1798808544,3.3
 Svalbard,QPS-SAR-8,Sentinel-2B,1798808630,6.3
-Tokyo,GRUS-3E,GRUS-3A,1798808681,2.5
+Tokyo,GRUS-3E,GRUS-3A,1798808682,2.5
 Svalbard,QPS-SAR-8,StriX-1,1798808738,4.5
 Svalbard,Sentinel-2B,StriX-1,1798808738,6.3
 Brisbane,GRUS-3E,Sentinel-2C,1798809566,3.3
@@ -364,7 +362,7 @@ Bengaluru,Sentinel-2B,StriX-9,1798825809,1.8
 Bengaluru,StriX-9,GRUS-3E,1798826112,2.7
 Bengaluru,GRUS-3E,GRUS-3A,1798826360,4.1
 Svalbard,Sentinel-2C,GRUS-1A,1798829829,5.1
-Svalbard,StriX-1,Landsat 9,1798830822,6.2
+Svalbard,StriX-1,Landsat 9,1798830823,6.2
 Svalbard,Landsat 9,GRUS-3E,1798830985,3.3
 Svalbard,StriX-1,GRUS-3E,1798830985,3.3
 Svalbard,Landsat 9,QPS-SAR-8,1798831223,2.9
@@ -413,7 +411,7 @@ Brisbane,GRUS-3E,GRUS-3A,1798852204,4.1
 Hokkaido,GRUS-3C,Landsat 8,1798852526,7.2
 Tokyo,GRUS-3C,Landsat 8,1798852644,3.8
 Tokyo,Landsat 8,GRUS-3E,1798852981,3.9
-Brisbane,QPS-SAR-9,Sentinel-2B,1798852995,2.0
+Brisbane,QPS-SAR-9,Sentinel-2B,1798852994,2.0
 Tokyo,GRUS-3E,GRUS-3A,1798853230,4.1
 Hokkaido,GRUS-3E,GRUS-3A,1798853357,3.3
 Svalbard,GRUS-3E,GRUS-3A,1798854200,4.3
@@ -424,9 +422,9 @@ Tokyo,QPS-SAR-8,Landsat 9,1798855621,0.8
 Tokyo,Landsat 9,QPS-SAR-14,1798856039,0.6
 Hokkaido,StriX-7,Sentinel-2B,1798857650,0.9
 Svalbard,GRUS-3E,GRUS-3A,1798859927,4.1
-Bengaluru,StriX-7,Landsat 9,1798862243,0.8
+Bengaluru,StriX-7,Landsat 9,1798862242,0.8
 Bengaluru,StriX-7,StriX-9,1798862551,2.2
-Bengaluru,Sentinel-2B,GRUS-3E,1798864407,3.6
+Bengaluru,Sentinel-2B,GRUS-3E,1798864406,3.6
 Bengaluru,GRUS-3E,GRUS-3A,1798864621,0.0
 Bengaluru,Sentinel-2B,GRUS-3A,1798864621,2.6
 Svalbard,GRUS-3E,GRUS-3A,1798865643,4.2
@@ -468,7 +466,7 @@ Brisbane,Sentinel-2C,Landsat 9,1798888511,1.0
 Brisbane,StriX-7,Landsat 9,1798888511,3.7
 Brisbane,StriX-9,Landsat 9,1798888511,2.6
 Svalbard,GRUS-3E,GRUS-3A,1798888782,1.5
-Svalbard,GRUS-3A,QPS-SAR-8,1798888965,2.5
+Svalbard,GRUS-3A,QPS-SAR-8,1798888964,2.5
 Tokyo,Sentinel-2C,Landsat 9,1798889549,3.8
 Hokkaido,Sentinel-2C,Landsat 9,1798889593,5.7
 Svalbard,Sentinel-2C,Landsat 9,1798890470,6.7
@@ -477,7 +475,7 @@ Brisbane,GRUS-3E,GRUS-3A,1798890809,3.7
 Brisbane,StriX-1,GRUS-3A,1798890809,1.8
 Brisbane,GRUS-3A,Sentinel-2B,1798891174,1.8
 Brisbane,Sentinel-2B,Landsat 8,1798891359,6.7
-Tokyo,Sentinel-2B,Landsat 8,1798892407,7.2
+Tokyo,Sentinel-2B,Landsat 8,1798892406,7.2
 Hokkaido,Sentinel-2B,Landsat 8,1798892508,7.3
 Svalbard,Sentinel-2B,Landsat 8,1798893405,7.7
 Svalbard,Landsat 8,GRUS-3C,1798893881,1.2
@@ -533,8 +531,8 @@ Svalbard,Landsat 9,StriX-1,1798920081,4.8
 Svalbard,Landsat 9,Sentinel-2C,1798920112,4.3
 Svalbard,StriX-1,Sentinel-2C,1798920112,5.7
 Svalbard,Landsat 8,GRUS-3C,1798923031,4.7
-Svalbard,GRUS-3C,QPS-SAR-8,1798923064,6.0
-Svalbard,Landsat 8,QPS-SAR-8,1798923064,4.1
+Svalbard,GRUS-3C,QPS-SAR-8,1798923065,6.0
+Svalbard,Landsat 8,QPS-SAR-8,1798923065,4.1
 Svalbard,GRUS-3C,Sentinel-2B,1798923134,4.9
 Svalbard,Landsat 8,Sentinel-2B,1798923134,3.0
 Svalbard,QPS-SAR-8,Sentinel-2B,1798923134,6.5
@@ -551,9 +549,9 @@ Svalbard,GRUS-3E,GRUS-3A,1798929640,4.0
 Svalbard,Sentinel-2B,GRUS-3A,1798929640,1.4
 Brisbane,Sentinel-2B,GRUS-1A,1798931578,4.8
 Hokkaido,GRUS-1A,Landsat 9,1798932882,1.0
-Brisbane,StriX-1,GRUS-3A,1798933559,1.0
+Brisbane,StriX-1,GRUS-3A,1798933558,1.0
 Brisbane,Landsat 9,Sentinel-2C,1798934349,0.1
-Tokyo,GRUS-3E,GRUS-3A,1798934545,0.4
+Tokyo,GRUS-3E,GRUS-3A,1798934544,0.5
 Hokkaido,GRUS-3E,GRUS-3A,1798934554,3.1
 Svalbard,GRUS-3C,QPS-SAR-8,1798934709,3.0
 Svalbard,GRUS-3C,Landsat 8,1798934849,3.2
@@ -577,7 +575,7 @@ Tokyo,GRUS-3E,GRUS-3A,1798940169,3.8
 Hokkaido,GRUS-3E,GRUS-3A,1798940306,2.8
 Svalbard,GRUS-3E,GRUS-3A,1798941129,4.2
 Hokkaido,QPS-SAR-8,Landsat 8,1798941523,2.6
-Tokyo,QPS-SAR-8,Landsat 8,1798941641,2.6
+Tokyo,QPS-SAR-8,Landsat 8,1798941642,2.6
 Bengaluru,QPS-SAR-9,GRUS-1A,1798943743,4.0
 Svalbard,GRUS-3E,GRUS-3A,1798946854,4.1
 Bengaluru,StriX-7,StriX-9,1798948741,2.6
@@ -606,7 +604,7 @@ Svalbard,GRUS-3E,GRUS-3A,1798969850,3.4
 Svalbard,Landsat 8,StriX-1,1798970657,6.2
 Svalbard,Landsat 8,StriX-3,1798971112,1.0
 Brisbane,StriX-7,Landsat 8,1798974569,5.6
-Svalbard,GRUS-3C,Sentinel-2C,1798974848,5.7
+Svalbard,GRUS-3C,Sentinel-2C,1798974848,5.6
 Svalbard,GRUS-3C,QPS-SAR-8,1798975090,1.6
 Svalbard,Sentinel-2C,QPS-SAR-8,1798975090,6.4
 Svalbard,QPS-SAR-8,GRUS-3E,1798975471,1.5
@@ -672,7 +670,7 @@ Svalbard,GRUS-3E,GRUS-3A,1799016570,4.0
 Svalbard,GRUS-3A,Sentinel-2C,1799016853,3.5
 Brisbane,Landsat 9,StriX-1,1799017028,4.5
 Svalbard,Sentinel-2B,GRUS-1A,1799019995,5.5
-Brisbane,Landsat 8,GRUS-3E,1799020202,3.2
+Brisbane,Landsat 8,GRUS-3E,1799020201,3.2
 Brisbane,GRUS-3E,GRUS-3A,1799020424,0.2
 Svalbard,QPS-SAR-8,Landsat 9,1799020867,2.5
 Hokkaido,GRUS-3C,Sentinel-2B,1799020932,2.0
@@ -687,7 +685,7 @@ Hokkaido,GRUS-3A,Landsat 9,1799021691,4.0
 Hokkaido,StriX-1,Landsat 9,1799021691,1.4
 Svalbard,GRUS-3E,GRUS-3A,1799022319,4.3
 Brisbane,StriX-1,QPS-SAR-8,1799022715,1.0
-Brisbane,QPS-SAR-8,Landsat 9,1799022829,6.0
+Brisbane,QPS-SAR-8,Landsat 9,1799022828,6.0
 Hokkaido,StriX-7,Sentinel-2C,1799023830,4.7
 Tokyo,StriX-7,Sentinel-2C,1799023963,1.1
 Brisbane,QPS-SAR-9,Sentinel-2C,1799025091,5.4
@@ -742,7 +740,7 @@ Svalbard,Landsat 9,StriX-3,1799045116,1.2
 Svalbard,GRUS-3E,GRUS-3A,1799045221,4.3
 Svalbard,StriX-3,GRUS-3A,1799045221,5.5
 Svalbard,Sentinel-2C,Landsat 8,1799047816,1.1
-Svalbard,GRUS-1A,StriX-1,1799048865,2.5
+Svalbard,GRUS-1A,StriX-1,1799048864,2.6
 Svalbard,GRUS-3C,Sentinel-2B,1799050456,2.6
 Svalbard,Sentinel-2B,GRUS-3E,1799050727,3.9
 Svalbard,GRUS-3E,StriX-3,1799050735,7.1
@@ -822,7 +820,7 @@ Bengaluru,Landsat 9,Sentinel-2B,1799079258,3.6
 Bengaluru,QPS-SAR-9,Sentinel-2B,1799079258,4.0
 Svalbard,Landsat 9,Sentinel-2B,1799080351,5.5
 Bengaluru,GRUS-3E,GRUS-3A,1799081520,0.0
-Bengaluru,Landsat 8,Sentinel-2C,1799082145,5.0
+Bengaluru,Landsat 8,Sentinel-2C,1799082144,5.0
 Svalbard,Landsat 8,Sentinel-2C,1799083329,4.8
 Svalbard,Sentinel-2C,GRUS-1A,1799083632,5.1
 Svalbard,GRUS-1A,QPS-SAR-8,1799083923,0.3
@@ -943,7 +941,7 @@ Brisbane,QPS-SAR-8,GRUS-3E,1799151323,2.6
 Brisbane,Sentinel-2B,GRUS-3E,1799151323,4.2
 Brisbane,GRUS-3E,GRUS-3A,1799151573,4.3
 Tokyo,Sentinel-2B,QPS-SAR-8,1799152111,6.7
-Hokkaido,Sentinel-2B,QPS-SAR-8,1799152168,7.7
+Hokkaido,Sentinel-2B,QPS-SAR-8,1799152169,7.7
 Brisbane,QPS-SAR-14,Landsat 8,1799152394,4.2
 Brisbane,Landsat 8,StriX-1,1799152782,2.8
 Svalbard,StriX-3,QPS-SAR-8,1799153033,3.4
@@ -953,7 +951,7 @@ Brisbane,StriX-1,StriX-7,1799153074,0.7
 Tokyo,Landsat 8,StriX-1,1799153771,3.8
 Hokkaido,Landsat 8,StriX-1,1799153917,2.7
 Svalbard,Landsat 8,StriX-1,1799154691,5.3
-Hokkaido,Sentinel-2C,GRUS-3C,1799155372,5.3
+Hokkaido,Sentinel-2C,GRUS-3C,1799155373,5.2
 Tokyo,Sentinel-2C,GRUS-3C,1799155497,1.9
 Hokkaido,GRUS-3E,GRUS-3A,1799156237,4.2
 Tokyo,GRUS-3E,GRUS-3A,1799156355,4.1
@@ -971,11 +969,11 @@ Bengaluru,Landsat 9,GRUS-3E,1799168175,5.1
 Bengaluru,GRUS-3E,GRUS-3A,1799168408,1.6
 Bengaluru,Landsat 9,GRUS-3A,1799168408,1.2
 Svalbard,StriX-3,QPS-SAR-8,1799170048,0.6
-Svalbard,QPS-SAR-8,GRUS-1A,1799170138,5.2
+Svalbard,QPS-SAR-8,GRUS-1A,1799170137,5.2
 Bengaluru,Sentinel-2B,StriX-1,1799170192,2.7
 Bengaluru,StriX-9,Landsat 8,1799170918,1.7
 Svalbard,Sentinel-2B,StriX-1,1799171220,5.5
-Bengaluru,Landsat 8,QPS-SAR-9,1799171235,1.5
+Bengaluru,Landsat 8,QPS-SAR-9,1799171235,1.6
 Bengaluru,GRUS-3E,GRUS-3A,1799174148,1.5
 Svalbard,QPS-SAR-8,GRUS-1A,1799175855,5.8
 Svalbard,StriX-1,Sentinel-2B,1799176907,3.9
@@ -1003,7 +1001,7 @@ Brisbane,Landsat 9,QPS-SAR-8,1799194962,6.5
 Tokyo,GRUS-3E,GRUS-3A,1799195244,3.0
 Tokyo,GRUS-3A,QPS-SAR-14,1799195272,4.8
 Tokyo,GRUS-3E,QPS-SAR-14,1799195272,2.5
-Hokkaido,GRUS-3E,GRUS-3A,1799195305,4.0
+Hokkaido,GRUS-3E,GRUS-3A,1799195304,4.0
 Svalbard,Sentinel-2B,GRUS-3C,1799195305,3.6
 Svalbard,GRUS-3E,Landsat 8,1799195989,1.5
 Hokkaido,Sentinel-2B,StriX-7,1799196078,8.1
@@ -1075,8 +1073,8 @@ Svalbard,GRUS-3E,GRUS-3A,1799236569,0.1
 Tokyo,Landsat 8,Sentinel-2B,1799236675,7.0
 Hokkaido,Landsat 8,Sentinel-2B,1799236736,7.8
 Svalbard,Landsat 8,Sentinel-2B,1799237641,7.8
-Svalbard,Landsat 8,StriX-3,1799238018,1.6
-Svalbard,Sentinel-2B,StriX-3,1799238018,4.2
+Svalbard,Landsat 8,StriX-3,1799238017,1.6
+Svalbard,Sentinel-2B,StriX-3,1799238017,4.3
 Svalbard,StriX-3,StriX-1,1799238406,0.9
 Brisbane,GRUS-3E,Landsat 9,1799238425,5.5
 Brisbane,GRUS-3E,GRUS-3A,1799238503,4.2
@@ -1113,3 +1111,9 @@ Svalbard,StriX-3,StriX-1,1799249438,4.8
 Svalbard,Landsat 8,Sentinel-2B,1799249577,4.0
 Svalbard,StriX-1,Sentinel-2B,1799249577,3.8
 Svalbard,StriX-3,Sentinel-2B,1799249577,2.5
+Bengaluru,StriX-9,Landsat 9,1799251112,0.9
+Bengaluru,Landsat 9,QPS-SAR-9,1799251252,4.3
+Bengaluru,QPS-SAR-9,Sentinel-2C,1799251509,3.7
+Tokyo,QPS-SAR-14,StriX-9,1799251666,0.2
+Svalbard,Landsat 9,Sentinel-2C,1799252554,3.3
+Bengaluru,StriX-1,Landsat 8,1799253943,4.7

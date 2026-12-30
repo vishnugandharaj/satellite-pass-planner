@@ -1,4 +1,4 @@
-# Rebuilds the forecast every day and publishes the site folder to GitHub Pages.
+# Rebuilds the forecast every day and publishes the website to GitHub Pages.
 # Publishing is skipped for pull requests and while the repository is private.
 name: Daily forecast
 on:
@@ -34,8 +34,13 @@ jobs:
         with:
           path: data/orbits.csv
           key: orbits-${{ github.run_id }}-${{ github.run_attempt }}
+      # Build the page. Its tests check that the browser's schedule matches Python's.
+      - uses: actions/setup-node@v7
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci && npm test && npm run build
+        working-directory: web
       - uses: actions/upload-pages-artifact@v5
-        with: { path: site }
+        with: { path: web/dist }
   publish:
     needs: build
     if: github.event_name != 'pull_request' && github.event.repository.private != true

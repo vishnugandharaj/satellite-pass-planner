@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Satellite pass planner</title>
 <meta name="claude:search" content="Dashboard of satellite passes over five example ground stations for the next seven days. Shows a contact timeline, where passes clash because each station has one antenna, what a second antenna would win back, contact time by fleet, and a world map of station coverage.">
+<meta name="description" content="When can each ground station talk to each satellite over the next 7 days, and where do passes clash? Rebuilt daily from public orbit data.">
+<meta property="og:title" content="Satellite pass planner">
+<meta property="og:description" content="When can each ground station talk to each satellite over the next 7 days, and where do passes clash?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vishnugandharaj.github.io/satellite-pass-planner/">
+<meta property="og:image" content="https://vishnugandharaj.github.io/satellite-pass-planner/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b4a54'/%3E%3Cpath d='M5 23a14 14 0 0 1 22 0' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='16' cy='10' r='4' fill='%23f47230'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -53,8 +61,8 @@ svg{width:100%;display:block;background:var(--panel);border-radius:10px}
 <body>
 <div id="stale" class="note" hidden></div>
 <header class="band">
-<h1 id="title"></h1>
-<p><span id="lead"></span></p>
+<h1 id="title">Satellite pass planner</h1>
+<p><span id="lead">The forecast hasn't loaded. Please refresh the page, or try again later.</span></p>
 <div class="figs" id="figs"></div>
 </header>
 <main>

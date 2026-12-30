@@ -23,7 +23,17 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install -r requirements.txt pytest
       - run: python -m pytest -q
+      # Start from the last good download, so a slow day at CelesTrak loses nothing.
+      - uses: actions/cache/restore@v6
+        with:
+          path: data/orbits.csv
+          key: orbits-${{ github.run_id }}
+          restore-keys: orbits-
       - run: python build.py
+      - uses: actions/cache/save@v6
+        with:
+          path: data/orbits.csv
+          key: orbits-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-pages-artifact@v5
         with: { path: site }
   publish:

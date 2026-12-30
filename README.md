@@ -1,5 +1,9 @@
 # Satellite pass planner
 
+**[Open the live dashboard](https://vishnugandharaj.github.io/satellite-pass-planner/)** (rebuilt daily from public orbit data)
+
+![The dashboard: headline finding and a six-hour timeline of passes at each station](site/preview.png)
+
 **When can each ground station talk to each satellite over the next 7 days, and where does one antenna have to choose between two?**
 
 This project turns public orbit data into a contact schedule for 15 Earth-observation satellites (Axelspace, Synspective, iQPS, Sentinel-2 and Landsat) and 5 example ground stations.

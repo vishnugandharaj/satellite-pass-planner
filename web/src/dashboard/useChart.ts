@@ -1,13 +1,13 @@
-import { CustomChart, BarChart, HeatmapChart, LinesChart, ScatterChart } from "echarts/charts";
-import { DataZoomComponent, GeoComponent, GridComponent, MarkLineComponent, TooltipComponent, VisualMapComponent } from "echarts/components";
+import { BarChart, CustomChart, LinesChart, ScatterChart } from "echarts/charts";
+import { GeoComponent, GridComponent, TooltipComponent } from "echarts/components";
 import * as echarts from "echarts/core";
 import { CanvasRenderer } from "echarts/renderers";
 import { useEffect, useRef } from "react";
 
 // Only the parts of ECharts this page uses, to keep the download small.
 echarts.use([
-  CustomChart, BarChart, HeatmapChart, LinesChart, ScatterChart,
-  DataZoomComponent, GeoComponent, GridComponent, MarkLineComponent, TooltipComponent, VisualMapComponent, CanvasRenderer,
+  BarChart, CustomChart, LinesChart, ScatterChart,
+  GeoComponent, GridComponent, TooltipComponent, CanvasRenderer,
 ]);
 export { echarts };
 export type Chart = echarts.ECharts;

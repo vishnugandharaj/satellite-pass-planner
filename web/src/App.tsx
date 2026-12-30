@@ -1,7 +1,9 @@
 import { Suspense, lazy } from "react";
-import { About } from "./About";
+import { Contact } from "./closing/Contact";
+import { HowItWorks } from "./closing/HowItWorks";
 import { Hero } from "./story/Hero";
 import { Story } from "./story/Story";
+import { Sunrise } from "./story/Sunrise";
 import { useTheme } from "./lib/theme";
 
 // The charts are the heaviest part, so they load after the opening is on screen.
@@ -31,14 +33,16 @@ export function App() {
       )}
       <Hero forecast={forecast} dark={dark} onToggleTheme={toggle} />
       <main>
-        {forecast.story && <Story forecast={forecast} story={forecast.story} dark={dark} />}
-        <section id="dashboard" className="scroll-mt-4 border-line border-t bg-surface">
+        {forecast.story && <Story forecast={forecast} story={forecast.story} />}
+        {forecast.story && <Sunrise />}
+        <section id="dashboard" className="sky-sunrise">
           <Suspense fallback={<p className="shell min-h-[200svh] py-28 text-soft">Loading the dashboard</p>}>
             <Dashboard forecast={forecast} dark={dark} />
           </Suspense>
         </section>
-        <About forecast={forecast} />
+        <HowItWorks forecast={forecast} />
       </main>
+      <Contact forecast={forecast} />
     </>
   );
 }

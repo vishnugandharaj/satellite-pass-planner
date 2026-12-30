@@ -38,9 +38,16 @@ export function useTheme() {
   return { dark, toggle };
 }
 
-/** Charts are drawn on a canvas, which can't read the page's CSS colours. */
-export const chartColours = (dark: boolean) =>
-  dark
-    ? { dark: true, ink: "#e9f1f1", soft: "#a3b6b9", line: "#2a3b3e", surface: "#172427", panel: "#1f2f32", land: "#34484b", taken: "#338ced", missed: "#e76624", low: "#1d3550", high: "#5aa6f5" }
-    : { dark: false, ink: "#12292d", soft: "#4d6468", line: "#dbe4e4", surface: "#ffffff", panel: "#edf2f2", land: "#c6d4d4", taken: "#257de0", missed: "#f47230", low: "#dcebfd", high: "#1557a5" };
-export type Colours = ReturnType<typeof chartColours>;
+/** Charts are drawn on a canvas, which can't read the page's CSS colours, so these repeat index.css. */
+const SUNRISE = {
+  light: { ink: "#2e1828", soft: "#6d5058", line: "#efcfb6", surface: "#fff3e8", panel: "#fbdfca", land: "#e2bfa8", taken: "#1f6fd0", missed: "#e8591a", onTaken: "#ffffff", onMissed: "#2e1828" },
+  dark: { ink: "#f8edf3", soft: "#c8b3c2", line: "#4a3750", surface: "#251a28", panel: "#3a2a3f", land: "#4a3750", taken: "#5b9ff0", missed: "#ff8a4c", onTaken: "#1b1020", onMissed: "#1b1020" },
+};
+const DAY = {
+  light: { ink: "#0d2a47", soft: "#3a5873", line: "#a5cae8", surface: "#d6eafa", panel: "#edf6fd", land: "#9fc6e3", taken: "#1a5a9a", missed: "#e8591a", onTaken: "#ffffff", onMissed: "#2e1828" },
+  dark: { ink: "#e7f1fa", soft: "#a9c1d6", line: "#2a4d6c", surface: "#10273d", panel: "#17334d", land: "#345a7a", taken: "#7db8f5", missed: "#ff8a4c", onTaken: "#1b1020", onMissed: "#1b1020" },
+};
+/** The story is always night, like the opening. */
+export const NIGHT = { ink: "#ffffff", soft: "#cfe2e4", line: "#ffffff30", surface: "#0d4460", panel: "#1a6285", land: "#69a9c4", taken: "#7db8f5", missed: "#ff8a4c", onTaken: "#12292d", onMissed: "#12292d" };
+export const chartColours = (section: "sunrise" | "day", dark: boolean) => (section === "day" ? DAY : SUNRISE)[dark ? "dark" : "light"];
+export type Colours = typeof NIGHT;

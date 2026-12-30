@@ -58,7 +58,7 @@ export function Globe({ ref, track, station, altitude, reachDegrees, name, colou
     // The area where the station can see this satellite
     c.beginPath();
     path(geoCircle().center([station.longitude, station.latitude]).radius(reachDegrees)());
-    c.fillStyle = `${colours.taken}38`;
+    c.fillStyle = `${colours.taken}45`;
     c.fill();
     c.strokeStyle = colours.taken;
     c.lineWidth = 1.5;
@@ -90,7 +90,7 @@ export function Globe({ ref, track, station, altitude, reachDegrees, name, colou
     c.translate(sx, sy);
     c.rotate(-0.3);
     c.fillStyle = colours.missed;
-    c.strokeStyle = colours.surface;
+    c.strokeStyle = "#fff";
     c.lineWidth = 1.5;
     for (const x of [-33, 11]) {
       c.beginPath();
@@ -117,7 +117,7 @@ export function Globe({ ref, track, station, altitude, reachDegrees, name, colou
     return () => watcher.disconnect();
   });
 
-  return <canvas ref={canvas} className="size-full" />;
+  return <canvas ref={canvas} className="absolute inset-0 size-full" />;
 }
 
 function label(c: CanvasRenderingContext2D, text: string, x: number, y: number, colours: Colours, align: CanvasTextAlign) {

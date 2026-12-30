@@ -95,7 +95,7 @@ export function LiveMap({ forecast, passes, stations, fleet, result, zone, colou
           label: { show: true, distance: 5, fontSize: narrow ? 11 : 13, ...text },
         },
         {
-          type: "scatter", coordinateSystem: "geo", z: 5, symbolSize: narrow ? 9 : 11, itemStyle: { color: colours.soft, borderColor: colours.surface, borderWidth: 2 },
+          type: "scatter", coordinateSystem: "geo", z: 5, symbolSize: narrow ? 9 : 11, itemStyle: { color: colours.soft, borderColor: colours.panel, borderWidth: 2 },
           data: places.filter((q) => q.s !== focus).map(({ s, p }) => ({ value: p, id: s.satellite_id, tip: `<b>${s.name}</b><br>${s.fleet}<br>${s.altitude_km} km up` })),
         },
         {
@@ -116,8 +116,8 @@ export function LiveMap({ forecast, passes, stations, fleet, result, zone, colou
 
   return (
     <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_300px]">
-      <div className="self-start overflow-hidden rounded-2xl bg-surface max-lg:order-2 max-lg:-mx-[max(20px,4vw)] max-lg:rounded-none">
-        <div ref={box} role="img" aria-label={`World map with ${shown.length} satellites at their positions now, and the path of ${focus.name}`} className="aspect-[360/154] w-full" />
+      <div className="self-start overflow-hidden rounded-2xl max-lg:order-2 max-lg:-mx-[max(20px,4vw)] max-lg:rounded-none">
+        <div ref={box} role="img" aria-label={`World map with ${shown.length} satellites at their positions now, and the path of ${focus.name}`} className="aspect-[360/154] w-full" style={{ background: colours.panel }} />
       </div>
       <div className="flex flex-col justify-between gap-6 max-lg:contents">
         <div className="max-lg:order-1">

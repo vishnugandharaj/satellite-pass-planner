@@ -1,6 +1,10 @@
 /** Where a satellite is right now, worked out in the browser with SGP4. */
 import { type GeoPermissibleObjects, geoEquirectangular, geoStream } from "d3-geo";
-import { degreesLat, degreesLong, eciToGeodetic, gstime, json2satrec, propagate, type SatRec } from "satellite.js";
+import {
+  degreesLat, degreesLong, degreesToRadians, ecfToLookAngles, eciToEcf, eciToGeodetic, gstime, json2satrec, propagate, radiansToDegrees,
+  type SatRec,
+} from "satellite.js";
+import type { Station } from "./data";
 
 export type LonLat = [number, number];
 
@@ -55,4 +59,13 @@ export function flatten(shape: GeoPermissibleObjects): LonLat[][] {
 export function reachDegrees(altitudeKm: number, minElevation: number) {
   const e = (minElevation * Math.PI) / 180;
   return ((Math.acos((6371 / (6371 + altitudeKm)) * Math.cos(e)) - e) * 180) / Math.PI;
+}
+
+/** How high the satellite is above a station's horizon, in degrees. */
+export function elevation(satrec: SatRec, station: Station, ts: number) {
+  const date = new Date(ts * 1000);
+  const state = propagate(satrec, date);
+  if (!state || !state.position || typeof state.position === "boolean") return 0;
+  const observer = { latitude: degreesToRadians(station.latitude), longitude: degreesToRadians(station.longitude), height: 0 };
+  return radiansToDegrees(ecfToLookAngles(observer, eciToEcf(state.position, gstime(date))).elevation);
 }

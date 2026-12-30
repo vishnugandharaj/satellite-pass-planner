@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Forecast, Pass } from "./data";
-import { groundTrack, makeSatrec, position } from "./orbit";
+import { elevation, groundTrack, makeSatrec, position } from "./orbit";
 import { assignAntennas, bestSchedule } from "./schedule";
 
 const forecast: Forecast = JSON.parse(
@@ -51,6 +51,16 @@ describe("live positions in the browser", () => {
       expect(Math.abs(lat - story.lap[i][1])).toBeLessThan(0.05);
       if (Math.abs(lat) < 70) expect(Math.abs(((lon - story.lap[i][0] + 540) % 360) - 180)).toBeLessThan(0.05);
     });
+  });
+
+  it("climb as high as the Python orbit model says", () => {
+    for (const p of forecast.passes.filter((_, i) => i % 40 === 0)) {
+      const satrec = makeSatrec(forecast.orbits.find((o) => Number(o.NORAD_CAT_ID) === p.satellite_id)!);
+      const station = forecast.stations.find((s) => s.station_id === p.station_id)!;
+      let highest = 0;
+      for (let ts = p.start_ts; ts <= p.end_ts; ts += 2) highest = Math.max(highest, elevation(satrec, station, ts));
+      expect(Math.abs(highest - p.max_elevation)).toBeLessThan(0.7);
+    }
   });
 
   it("work for every satellite in the forecast", () => {

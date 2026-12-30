@@ -18,15 +18,21 @@ export function SatelliteArt({ colour, ref, scale = 1 }: { colour: string; ref?:
   );
 }
 
+export function DishHead({ colour = "#fff" }: { colour?: string }) {
+  return (
+    <>
+      <path d="M-34-16Q0 22 34-16Z" fill={colour} />
+      <path d="M-20-14L0-34L20-14M0-34V0" stroke={colour} strokeWidth="2.5" fill="none" />
+      <circle cy="-35" r="4.5" fill={colour} />
+    </>
+  );
+}
+
 export function DishArt({ ref, colour = "#fff" }: { ref?: Ref<SVGGElement>; colour?: string }) {
   return (
     <g>
       <path d="M-15 46L-3 4H3L15 46Z" fill={colour} />
-      <g ref={ref}>
-        <path d="M-34-16Q0 22 34-16Z" fill={colour} />
-        <path d="M-20-14L0-34L20-14M0-34V0" stroke={colour} strokeWidth="2.5" fill="none" />
-        <circle cy="-35" r="4.5" fill={colour} />
-      </g>
+      <g ref={ref}><DishHead colour={colour} /></g>
     </g>
   );
 }

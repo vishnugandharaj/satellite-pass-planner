@@ -1,4 +1,4 @@
-import { BarChart3, CalendarRange, Grid3x3 } from "lucide-react";
+import { Mountain, RadioTower, Satellite } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 import SmoothTab from "@/components/kokonutui/smooth-tab";
 import CountUp from "@/components/reactbits/CountUp";
@@ -6,15 +6,15 @@ import { Segmented } from "@/components/watermelon/segmented";
 import { type Forecast, type Pass, type Zone, minutes, whole } from "@/lib/data";
 import { type Antenna, assignAntennas } from "@/lib/schedule";
 import { chartColours } from "@/lib/theme";
-import { FleetHeatmap, StationBars } from "./Breakdown";
 import { LiveMap } from "./LiveMap";
-import { Timeline } from "./Timeline";
+import { ShareBars } from "./ShareBars";
+import { Sky } from "./Sky";
 
 const caught = (passes: Pass[], result: Map<number, Antenna>) =>
   passes.reduce((sum, p) => sum + (result.get(p.pass_id) ? minutes(p) : 0), 0);
 
 export default function Dashboard({ forecast, dark }: { forecast: Forecast; dark: boolean }) {
-  const colours = useMemo(() => chartColours(dark), [dark]);
+  const colours = chartColours("sunrise", dark);
   const usual = forecast.turnaround_s / 60;
   const [station, setStation] = useState("all");
   const [fleet, setFleet] = useState("all");
@@ -50,10 +50,15 @@ export default function Dashboard({ forecast, dark }: { forecast: Forecast; dark
 
   const stationOptions = [{ id: "all", label: "All stations" }, ...forecast.stations.map((s) => ({ id: String(s.station_id), label: s.name }))];
   const fleetOptions = [{ id: "all", label: "All fleets" }, ...fleets.map((f) => ({ id: f, label: f }))];
-  const shared = { forecast, passes, stations: shownStations, fleets: shownFleets, result, colours };
+  const place = station === "all" ? forecast.stations.find((s) => s.station_id === forecast.story?.station_id) ?? forecast.stations[0] : shownStations[0];
+  const stationRows = useMemo(() => shownStations.map((s) => ({ name: s.name, passes: passes.filter((p) => p.station_id === s.station_id) })), [shownStations, passes]);
+  const fleetRows = useMemo(() => {
+    const fleetOf = new Map(forecast.satellites.map((s) => [s.satellite_id, s.fleet]));
+    return shownFleets.map((f) => ({ name: f, passes: passes.filter((p) => fleetOf.get(p.satellite_id) === f) }));
+  }, [forecast, shownFleets, passes]);
 
   return (
-    <div className="pt-20 lg:pt-28">
+    <div className="pt-10 lg:pt-14">
       <div className="shell">
         <h2 className="text-[clamp(34px,4.6vw,60px)]">Now you run the stations</h2>
         <p className="mt-4 max-w-[60ch] text-[clamp(17px,1.4vw,19px)] text-soft">
@@ -108,21 +113,21 @@ export default function Dashboard({ forecast, dark }: { forecast: Forecast; dark
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 font-medium text-[15px]">
-          <span className="flex items-center gap-2"><i className="size-3.5 rounded bg-taken" />Taken</span>
-          <span className="flex items-center gap-2"><i className="size-3.5 rounded bg-missed" />Missed</span>
+          <span className="flex items-center gap-2"><i className="size-4 rounded bg-taken" />Taken</span>
+          <span className="flex items-center gap-2"><i className="size-4 rounded bg-missed" />Missed</span>
           <Segmented className="ml-auto" label="Time zone" value={zone} onChange={setZone} options={[{ id: "Asia/Tokyo", label: "JST" }, { id: "UTC", label: "UTC" }]} />
         </div>
-        <SmoothTab className="mt-4" label="Views" swipe={false} items={[
-          { id: "timeline", title: "Timeline", icon: CalendarRange, content: <Timeline {...shared} antennas={antennas === "2" ? 2 : 1} zone={zone} /> },
-          { id: "stations", title: "Stations", icon: BarChart3, content: <StationBars {...shared} /> },
-          { id: "fleets", title: "Fleets", icon: Grid3x3, content: <FleetHeatmap {...shared} /> },
+        <SmoothTab className="mt-6 gap-6" label="Views" swipe={false} items={[
+          { id: "stations", title: "Stations", icon: RadioTower, content: <ShareBars title="Which station misses the most?" note="Each full bar is all the time a station could spend talking this week." rows={stationRows} result={result} colours={colours} /> },
+          { id: "fleets", title: "Fleets", icon: Satellite, content: <ShareBars title="Which fleet gets heard?" note="The schedule only counts minutes, so when two satellites clash it tends to favour the longer pass." rows={fleetRows} result={result} colours={colours} /> },
+          { id: "sky", title: "Sky", icon: Mountain, content: <Sky forecast={forecast} passes={passes} station={place} result={result} antennas={antennas === "2" ? 2 : 1} zone={zone} /> },
         ]} />
       </div>
 
-      <div className="mt-20 bg-page py-16 lg:py-20">
+      <div className="sky-day mt-20 py-20 lg:mt-28 lg:py-28">
         <div className="shell">
-          <h2 className="mb-8 text-[clamp(30px,3.6vw,46px)]">Where they are right now</h2>
-          <LiveMap forecast={forecast} passes={passes} stations={shownStations} fleet={fleet} result={result} zone={zone} colours={colours} />
+          <h2 className="mb-10 text-[clamp(34px,4.6vw,60px)]">Where they are right now</h2>
+          <LiveMap forecast={forecast} passes={passes} stations={shownStations} fleet={fleet} result={result} zone={zone} colours={chartColours("day", dark)} />
         </div>
       </div>
     </div>

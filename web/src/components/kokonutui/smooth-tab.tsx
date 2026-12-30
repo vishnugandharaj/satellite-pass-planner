@@ -513,7 +513,7 @@ export default function SmoothTab({
       </div>
 
       <div
-        className="relative touch-pan-y overflow-hidden"
+        className="relative touch-pan-y overflow-clip"
         onClickCapture={(e) => {
           if (suppressClick.current) {
             suppressClick.current = false;

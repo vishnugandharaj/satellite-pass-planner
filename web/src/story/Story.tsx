@@ -2,19 +2,33 @@ import { createTimeline } from "animejs";
 import { useEffect, useMemo, useRef } from "react";
 import { type Forecast, type Story as StoryData, type StoryPass, clamp, clock, minutes, whole } from "@/lib/data";
 import { reachDegrees } from "@/lib/orbit";
-import { chartColours, useReducedMotion } from "@/lib/theme";
+import { NIGHT, useNarrow, useReducedMotion } from "@/lib/theme";
 import { Globe, type GlobeHandle } from "./Globe";
 import { SatelliteArt } from "./art";
 import { Week, type WeekHandle } from "./Week";
 
-const VIEW = { w: 760, h: 560, left: 44, right: 700, top: 70, ground: 350, bar: 396 };
+const WIDE = { w: 760, h: 560, left: 44, right: 700, top: 70, ground: 350, bar: 396 };
+// Phones get a narrower drawing, so its words stay readable
+const PHONE = { ...WIDE, w: 430, left: 36, right: 384 };
 
-export function Story({ forecast, story, dark }: { forecast: Forecast; story: StoryData; dark: boolean }) {
+/** The evening deepens as the story goes on: ocean, blue, indigo, violet, plum. */
+const SKY = [[13, 68, 96], [23, 59, 108], [43, 51, 113], [67, 44, 102], [92, 42, 85]];
+const skyAt = (playhead: number) => {
+  const at = clamp(playhead - 0.45, 0, SKY.length - 1.001);
+  const i = Math.floor(at);
+  const mix = clamp((at - i - 0.3) / 0.4);
+  return `rgb(${SKY[i].map((c, k) => Math.round(c + (SKY[i + 1][k] - c) * mix)).join(" ")})`;
+};
+
+export function Story({ forecast, story }: { forecast: Forecast; story: StoryData }) {
   const reduced = useReducedMotion();
-  const colours = chartColours(dark);
+  const narrow = useNarrow();
+  const VIEW = narrow ? PHONE : WIDE;
   const section = useRef<HTMLDivElement>(null);
   const globe = useRef<GlobeHandle>(null);
   const week = useRef<WeekHandle>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const words = useRef<(HTMLDivElement | null)[]>([]);
   const layers = useRef<Record<string, HTMLDivElement | null>>({});
   const marks = useRef<Record<string, SVGElement | null>>({});
 
@@ -45,7 +59,7 @@ export function Story({ forecast, story, dark }: { forecast: Forecast; story: St
       p.elevation.flatMap((el, i) => (el >= 0 ? [{ x: x(story.t0 + i * story.step), y: y(el), ts: story.t0 + i * story.step }] : []));
     const d = (p: StoryPass) => curve(p).map((q, i) => `${i ? "L" : "M"}${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join("");
     return { x, y, taken: curve(taken), missed: curve(missed), dTaken: d(taken), dMissed: d(missed) };
-  }, [story, taken, missed]);
+  }, [story, taken, missed, VIEW]);
 
   // One Anime.js timeline holds the whole story. Scrolling moves its playhead,
   // so it plays backwards when the visitor scrolls back up.
@@ -108,13 +122,21 @@ export function Story({ forecast, story, dark }: { forecast: Forecast; story: St
     let frame = 0;
     const update = () => {
       frame = 0;
-      const steps = [...(section.current?.querySelectorAll<HTMLElement>("[data-step]") ?? [])];
-      const line = window.innerHeight * 0.72;
-      let playhead = 0;
-      steps.forEach((step, i) => {
-        const box = step.getBoundingClientRect();
-        const progress = clamp((line - box.top) / box.height);
-        if (progress > 0) playhead = i + (reduced ? 0.85 : progress);
+      const box = section.current?.getBoundingClientRect();
+      if (!box || !stage.current) return;
+      const scrolled = clamp(-box.top / (box.height - window.innerHeight));
+      let playhead = scrolled * 5;
+      if (reduced) playhead = Math.min(4, Math.floor(playhead)) + 0.85;
+      stage.current.style.backgroundColor = skyAt(playhead);
+      // The words share the pinned screen with the picture, so neither can cover the other.
+      words.current.forEach((element, i) => {
+        if (!element) return;
+        const entering = i === 0 ? 1 : clamp((playhead - i + 0.04) / 0.1);
+        const leaving = i === 4 ? 0 : clamp((playhead - i - 0.9) / 0.06);
+        const shown = Math.min(entering, 1 - leaving);
+        element.style.opacity = shown.toFixed(3);
+        element.style.visibility = shown > 0.01 ? "visible" : "hidden";
+        element.style.transform = reduced ? "" : `translateY(${(1 - entering) * 24 - leaving * 24}px)`;
       });
       timeline.seek(Math.min(4999, playhead * 1000));
       render();
@@ -131,7 +153,7 @@ export function Story({ forecast, story, dark }: { forecast: Forecast; story: St
       removeEventListener("resize", request);
       timeline.pause();
     };
-  }, [chart, reduced, taken, missed, dark]);
+  }, [chart, reduced, taken, missed]);
 
   const keep = (name: string) => (element: SVGElement | null) => {
     marks.current[name] = element;
@@ -139,7 +161,7 @@ export function Story({ forecast, story, dark }: { forecast: Forecast; story: St
   const maker = (s: typeof winner) => (s.fleet.includes("/") ? "from a public Earth-observation programme" : `run by ${s.fleet}`);
   const reach = reachDegrees(loser.altitude_km, forecast.min_elevation);
 
-  const steps = [
+  const steps: { title: string; text: string; figure?: string }[] = [
     {
       title: `Meet ${loser.name}`,
       text: `It is ${loser.sensor === "Radar" ? "a radar" : "an optical"} satellite ${maker(loser)}, about ${loser.altitude_km} km up. One lap of the Earth takes it ${story.lap.length - 1} minutes. This lap ends over ${station.name}.`,
@@ -157,19 +179,31 @@ export function Story({ forecast, story, dark }: { forecast: Forecast; story: St
       text: `That choice gives ${station.name} the most contact time over the whole week. ${loser.name} passes by unheard${missed.antenna === 2 ? `, unless ${station.name} has a second antenna` : ""}.`,
     },
     {
-      title: `In ${worst.station.name}, it happens all week`,
-      text: `The station could make ${whole(worst.passes.length)} contacts in ${forecast.days} days. With one antenna, it misses ${Math.round(worst.lost * 100)}% of the time it could spend talking.`,
+      figure: `${Math.round(worst.lost * 100)}%`,
+      title: `missed in ${worst.station.name}`,
+      text: `It has ${whole(worst.passes.length)} passes to choose from this week, so satellites clash all day long. Each bar is one day of contact time. One antenna gets only the blue part.`,
     },
   ];
 
   return (
-    <section id="story" ref={section} aria-label="How two satellites clash" className="shell relative grid gap-x-10 lg:grid-cols-[5fr_7fr]">
-      <div className="sticky top-0 z-20 h-[54svh] self-start max-lg:-mx-[max(20px,4vw)] max-lg:border-line max-lg:border-b max-lg:bg-page lg:order-2 lg:h-svh" aria-hidden="true">
-        <div ref={(e) => { layers.current.globe = e; }} className="absolute inset-0">
-          <Globe ref={globe} track={story.lap} station={station} altitude={loser.altitude_km} reachDegrees={reach} name={loser.name} colours={colours} />
-        </div>
-        <div ref={(e) => { layers.current.chart = e; }} className="absolute inset-0 grid place-items-center opacity-0">
-          <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} className="max-h-full w-full overflow-visible text-[17px]">
+    <section id="story" ref={section} aria-label="How two satellites clash" className="relative h-[560svh] text-white">
+      <div ref={stage} className="sticky top-0 h-svh overflow-hidden" style={{ backgroundColor: skyAt(0) }}>
+        <div className="shell grid h-full grid-rows-[auto_minmax(0,1fr)] gap-6 py-8 beside:grid-cols-[5fr_7fr] beside:grid-rows-1 beside:gap-10 beside:py-6">
+          <div className="grid beside:items-center">
+            {steps.map((step, i) => (
+              <div key={i} data-step={i} ref={(e) => { words.current[i] = e; }} className="[grid-area:1/1]">
+                {step.figure && <p className="font-semibold text-[clamp(64px,min(13vw,19vh),170px)] text-flame leading-[0.85] tracking-[-0.05em]">{step.figure}</p>}
+                <h2 className={`text-[clamp(27px,min(4vw,6.5vh),58px)] ${step.figure ? "mt-4" : ""}`}>{step.title}</h2>
+                <p className="mt-3 max-w-[40ch] text-[clamp(16px,1.5vw,20px)] text-mist beside:mt-5">{step.text}</p>
+              </div>
+            ))}
+          </div>
+          <div className="relative min-h-0" aria-hidden="true">
+            <div ref={(e) => { layers.current.globe = e; }} className="absolute inset-0">
+              <Globe ref={globe} track={story.lap} station={station} altitude={loser.altitude_km} reachDegrees={reach} name={loser.name} colours={NIGHT} />
+            </div>
+            <div ref={(e) => { layers.current.chart = e; }} className="absolute inset-0 opacity-0">
+          <svg viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} className="absolute inset-0 size-full text-[17px]">
             <defs>
               {(["taken", "missed"] as const).map((name) => (
                 <clipPath key={name} id={`${name}-clip`}>
@@ -178,61 +212,52 @@ export function Story({ forecast, story, dark }: { forecast: Forecast; story: St
               ))}
             </defs>
             <g ref={keep("clash")} opacity="0">
-              <rect x={chart.x(shared[0])} y={VIEW.top - 26} width={chart.x(shared[1]) - chart.x(shared[0])} height={VIEW.bar + 94 - VIEW.top + 26} rx="6" fill="var(--c-clash)" />
-              <text x={(chart.x(shared[0]) + chart.x(shared[1])) / 2} y={VIEW.top - 38} textAnchor="middle" fill="var(--c-ink)" fontWeight="600">
+              <rect x={chart.x(shared[0])} y={VIEW.top - 26} width={chart.x(shared[1]) - chart.x(shared[0])} height={VIEW.bar + 94 - VIEW.top + 26} rx="6" fill="rgb(255 138 76 / 0.24)" />
+              <text x={(chart.x(shared[0]) + chart.x(shared[1])) / 2} y={VIEW.top - 38} textAnchor="middle" fill="#fff" fontWeight="600">
                 {sharedMinutes} min clash
               </text>
             </g>
-            <path d={`M${VIEW.left} ${chart.y(forecast.min_elevation)}H${VIEW.right}`} stroke="var(--c-soft)" strokeDasharray="6 5" opacity="0.7" />
-            <text x={VIEW.left - 8} y={chart.y(forecast.min_elevation) + 5} textAnchor="end" fill="var(--c-soft)" fontSize="15">{forecast.min_elevation}°</text>
-            <path d={`M${VIEW.left} ${VIEW.ground}H${VIEW.right}`} stroke="var(--c-ink)" strokeWidth="1.5" />
-            <text x={VIEW.left} y={VIEW.ground + 22} fill="var(--c-soft)" fontSize="15">Horizon</text>
+            <path d={`M${VIEW.left} ${chart.y(forecast.min_elevation)}H${VIEW.right}`} stroke="var(--color-mist)" strokeDasharray="6 5" opacity="0.7" />
+            <text x={VIEW.left - 8} y={chart.y(forecast.min_elevation) + 5} textAnchor="end" fill="var(--color-mist)" fontSize="15">{forecast.min_elevation}°</text>
+            <path d={`M${VIEW.left} ${VIEW.ground}H${VIEW.right}`} stroke="#fff" strokeWidth="1.5" />
+            <text x={VIEW.left} y={VIEW.ground + 22} fill="var(--color-mist)" fontSize="15">Horizon</text>
 
-            <g clipPath="url(#missed-clip)" fill="none" stroke="var(--c-missed)" strokeWidth="4" strokeLinejoin="round">
+            <g clipPath="url(#missed-clip)" fill="none" stroke="var(--color-flame)" strokeWidth="4" strokeLinejoin="round">
               <path ref={keep("missedSolid")} d={chart.dMissed} />
               <path ref={keep("missedDashed")} d={chart.dMissed} strokeDasharray="1 10" strokeLinecap="round" opacity="0" />
             </g>
-            <path clipPath="url(#taken-clip)" d={chart.dTaken} fill="none" stroke="var(--c-taken)" strokeWidth="4" strokeLinejoin="round" />
+            <path clipPath="url(#taken-clip)" d={chart.dTaken} fill="none" stroke="var(--color-sky)" strokeWidth="4" strokeLinejoin="round" />
 
             {/* Below the curves: the minutes each one could spend talking, on the same time axis */}
             <g ref={keep("missedBarFill")}>
-              <rect ref={keep("missedBar")} x={chart.x(missed.start_ts)} y={VIEW.bar} height="38" width="0" rx="6" fill="var(--c-missed)" />
-              <text ref={keep("missedLabel")} x={chart.x(missed.start_ts) + 14} y={VIEW.bar + 25} fill="#12292d" fontWeight="600" opacity="0">{loser.name}, {minutes(missed).toFixed(1)} min</text>
+              <rect ref={keep("missedBar")} x={chart.x(missed.start_ts)} y={VIEW.bar} height="38" width="0" rx="6" fill="var(--color-flame)" />
+              <text ref={keep("missedLabel")} x={chart.x(missed.start_ts) + 14} y={VIEW.bar + 25} fill="#12292d" fontWeight="600" opacity="0">{narrow ? "" : `${loser.name}, `}{minutes(missed).toFixed(1)} min</text>
             </g>
             <g ref={keep("missedBarLine")} opacity="0">
-              <rect x={chart.x(missed.start_ts)} y={VIEW.bar} height="38" width={chart.x(missed.end_ts) - chart.x(missed.start_ts)} rx="6" fill="var(--c-page)" stroke="var(--c-missed)" strokeWidth="2.5" strokeDasharray="7 6" />
-              <text x={chart.x(missed.start_ts) + 14} y={VIEW.bar + 25} fill="var(--c-ink)" fontWeight="600">{loser.name}, missed</text>
+              <rect x={chart.x(missed.start_ts)} y={VIEW.bar} height="38" width={chart.x(missed.end_ts) - chart.x(missed.start_ts)} rx="6" fill="rgb(0 0 0 / 0.18)" stroke="var(--color-flame)" strokeWidth="2.5" strokeDasharray="7 6" />
+              <text x={chart.x(missed.start_ts) + 14} y={VIEW.bar + 25} fill="#fff" fontWeight="600">{narrow ? "Missed" : `${loser.name}, missed`}</text>
             </g>
-            <rect ref={keep("takenBar")} x={chart.x(taken.start_ts)} y={VIEW.bar + 48} height="38" width="0" rx="6" fill="var(--c-taken)" />
-            <text ref={keep("takenLabel")} x={chart.x(taken.start_ts) + 14} y={VIEW.bar + 73} fill="#fff" fontWeight="600" opacity="0">{winner.name}, {minutes(taken).toFixed(1)} min</text>
+            <rect ref={keep("takenBar")} x={chart.x(taken.start_ts)} y={VIEW.bar + 48} height="38" width="0" rx="6" fill="var(--color-sky)" />
+            <text ref={keep("takenLabel")} x={chart.x(taken.start_ts) + 14} y={VIEW.bar + 73} fill="#12292d" fontWeight="600" opacity="0">{narrow ? "" : `${winner.name}, `}{minutes(taken).toFixed(1)} min</text>
 
             {[missed.start_ts, missed.end_ts].map((ts) => (
-              <text key={ts} x={chart.x(ts)} y={VIEW.h - 24} textAnchor="middle" fill="var(--c-soft)" fontSize="15">{clock(ts)}</text>
+              <text key={ts} x={chart.x(ts)} y={VIEW.h - 24} textAnchor="middle" fill="var(--color-mist)" fontSize="15">{clock(ts)}</text>
             ))}
-            <text x={VIEW.right} y={VIEW.h - 24} textAnchor="end" fill="var(--c-soft)" fontSize="15">JST</text>
+            <text x={VIEW.right} y={VIEW.h - 24} textAnchor="end" fill="var(--color-mist)" fontSize="15">JST</text>
 
-            {([["missedMark", "var(--c-missed)", loser.name], ["takenMark", "var(--c-taken)", winner.name]] as const).map(([mark, colour, label]) => (
+            {([["missedMark", "var(--color-flame)", loser.name], ["takenMark", "var(--color-sky)", winner.name]] as const).map(([mark, colour, label]) => (
               <g key={mark} ref={keep(mark)} opacity="0">
                 <SatelliteArt colour={colour} scale={1.1} />
-                <text y="-22" textAnchor="middle" fill="var(--c-ink)" fontWeight="600" stroke="var(--c-page)" strokeWidth="5" paintOrder="stroke">{label}</text>
+                <text y="-22" textAnchor="middle" fill="#fff" fontWeight="600" stroke="rgb(20 25 60 / 0.55)" strokeWidth="5" paintOrder="stroke">{label}</text>
               </g>
             ))}
           </svg>
-        </div>
-        <div ref={(e) => { layers.current.week = e; }} className="absolute inset-0 grid place-items-center opacity-0">
-          <Week ref={week} forecast={forecast} passes={worst.passes} />
-        </div>
-      </div>
-
-      <div className="relative z-10 lg:order-1">
-        {steps.map((step, i) => (
-          <div key={i} data-step={i} className="min-h-[105svh] lg:flex lg:items-center">
-            <div className="max-lg:sticky max-lg:top-[calc(54svh+24px)]">
-              <h2 className="text-[clamp(27px,3.6vw,50px)]">{step.title}</h2>
-              <p className="mt-4 max-w-[42ch] text-[clamp(16px,1.4vw,19px)] text-soft">{step.text}</p>
+            </div>
+            <div ref={(e) => { layers.current.week = e; }} className="absolute inset-0 opacity-0">
+              <Week ref={week} forecast={forecast} passes={worst.passes} />
             </div>
           </div>
-        ))}
+        </div>
       </div>
     </section>
   );

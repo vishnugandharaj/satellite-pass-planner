@@ -2,35 +2,42 @@
 @import "@fontsource-variable/instrument-sans";
 
 @custom-variant dark (&:where(.dark, .dark *));
+/* Room for the words beside the picture. Otherwise they go above it. */
+@custom-variant beside {
+  @media (min-width: 600px) and (min-aspect-ratio: 11/10) { @slot; }
+}
 
-:root {
-  color-scheme: light;
-  --c-page: #f6f9f9;
-  --c-surface: #ffffff;
-  --c-panel: #e8efef;
-  --c-ink: #12292d;
-  --c-soft: #4d6468;
-  --c-line: #d5dfdf;
-  --c-brand: #0b4a54;
-  --c-taken: #257de0;
-  --c-missed: #f47230;
-  --c-land: #c6d4d4;
-  --c-clash: #fbe2d5;
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+
+/* The page follows one sky from night, through sunrise and daylight, back to night.
+   Each section sets the same names, so every component inside picks up its colours.
+   lib/theme.ts repeats the ones the charts need. */
+:root, .sky-sunrise {
+  --c-surface: #fff3e8; --c-panel: #fbdfca; --c-line: #efcfb6; --c-ink: #2e1828; --c-soft: #6d5058;
+  --c-brand: #5c2a55; --c-taken: #1f6fd0; --c-missed: #e8591a; --c-page: var(--c-surface);
 }
-.dark {
-  color-scheme: dark;
-  --c-page: #0f191b;
-  --c-surface: #172427;
-  --c-panel: #1f2f32;
-  --c-ink: #e9f1f1;
-  --c-soft: #a3b6b9;
-  --c-line: #2a3b3e;
-  --c-brand: #17697a;
-  --c-taken: #338ced;
-  --c-missed: #e76624;
-  --c-land: #34484b;
-  --c-clash: #43291c;
+.sky-day {
+  --c-surface: #d6eafa; --c-panel: #bbdaf2; --c-line: #a5cae8; --c-ink: #0d2a47; --c-soft: #3a5873;
+  --c-brand: #1a5a9a; --c-taken: #1a5a9a; --c-missed: #e8591a;
 }
+.sky-afternoon {
+  --c-surface: #d3eee5; --c-panel: #b4dfd2; --c-line: #9dd0c1; --c-ink: #0b3230; --c-soft: #375e58;
+  --c-brand: #0b4a54; --c-taken: #1f6fd0; --c-missed: #e8591a;
+}
+.dark, .dark .sky-sunrise {
+  --c-surface: #251a28; --c-panel: #3a2a3f; --c-line: #4a3750; --c-ink: #f8edf3; --c-soft: #c8b3c2;
+  --c-brand: #95508a; --c-taken: #5b9ff0; --c-missed: #ff8a4c;
+}
+.dark .sky-day {
+  --c-surface: #10273d; --c-panel: #1c3b57; --c-line: #2a4d6c; --c-ink: #e7f1fa; --c-soft: #a9c1d6;
+  --c-brand: #2b74b4; --c-taken: #7db8f5; --c-missed: #ff8a4c;
+}
+.dark .sky-afternoon {
+  --c-surface: #0e2d2d; --c-panel: #1a4242; --c-line: #2a5553; --c-ink: #e6f5f1; --c-soft: #a7c7c0;
+  --c-brand: #1f7a74; --c-taken: #5b9ff0; --c-missed: #ff8a4c;
+}
+.sky-sunrise, .sky-day, .sky-afternoon { background: var(--c-surface); color: var(--c-ink); }
 @theme inline {
   --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
   --color-page: var(--c-page);
